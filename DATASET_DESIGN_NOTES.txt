@@ -1,0 +1,32 @@
+ZEWAIL DASHBOARD V3 — DATASET DESIGN NOTES
+
+Important data qualification
+The student records in this project are synthetic demonstration data. They are not official Zewail City enrollment statistics and should not be presented as such. The school ordering and donut distribution were intentionally constructed to satisfy the dashboard design requirements.
+
+School enrollment totals (1,240 records)
+- CSAI: 390
+- Engineering: 340
+- Business: 260
+- Science: 250
+
+Default donut grouping
+- Cyber Security: 126
+- DSAI: 127
+- Software Development: 127
+- CIE: 165
+- Nano Science: 59
+- Biomedical Sciences: 59
+- Aerospace Engineering: 165
+- Business Informatics: 240
+- Biotechnology: 59
+- Materials Science: 58
+- Other: 55
+
+Other is the aggregate of the remaining 16 program names and has fewer records than every individually displayed donut category.
+
+Program-specific GPA targets
+Each student row has a target_gpa benchmark determined by the student's program. The bullet chart calculates the average target_gpa across the currently filtered records, so the marker changes when school, program, date, gender, status, or semester filters change.
+
+Actual GPA values vary by student. The overall average is approximately 3.20.
+
+For real institutional use, replace the synthetic SQLite database and CSV with approved, verified university records and agreed target-GPA benchmarks.

@@ -1,0 +1,8 @@
+Official Zewail City program catalogue references (checked 5 Dec 2026):
+
+CSAI: https://www.zewailcity.edu.eg/academics/undergraduate-studies/schools/school/3
+Engineering: https://www.zewailcity.edu.eg/all-news/undergraduate-studies/undergraduate-studies/school/2
+Science: https://www.zewailcity.edu.eg/academics/schools/school/4
+Business: https://www.zewailcity.edu.eg/academics/undergraduate-studies/schools/school/8
+
+The database contains synthetic student records; it is not an official student registry. The Business page lists current programs and additional legacy program names.
