@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zewail University | Analytics Dashboard</title>
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/percent.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<style>
+:root{
+  --ink:#111827;--muted:#667085;--blue:#477cf2;--teal:#11796f;
+  --panel:#f0f0f0;--line:#e5e7eb;--bg:#f4f6f9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.dashboard{max-width:1500px;margin:0 auto;background:#fff;min-height:100vh;padding:0 12px 14px}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:2px solid #d0d0d0}
+header h1{font-size:34px;margin:0;font-weight:750;letter-spacing:-.5px}
+header .subtitle{font-size:22px;color:#202020}
+.top{display:grid;grid-template-columns:1.55fr 1fr;gap:6px;margin-top:7px}
+.filters{background:#ededed;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:10px 16px;align-items:center}
+.filter label{display:block;font-size:17px;margin:0 0 4px 4px}
+select,input[type=date]{height:37px;width:100%;border:1px solid #777;border-radius:7px;background:white;padding:0 12px;font-size:14px;color:#222}
+.radios{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:27px;padding-left:4px}
+.radios label{display:flex;align-items:center;gap:3px;font-size:14px;margin:0;white-space:nowrap}
+.radios input{margin:0;accent-color:#111}
+.period{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.kpis{background:#c6d1ff;border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:13px 10px;text-align:center;align-content:center}
+.kpi .name{font-size:19px;margin-bottom:5px}
+.kpi .value{font-size:21px;font-weight:700}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin-top:7px}
+.chart-card{min-width:0;background:#fff;padding:0 5px 4px}
+.chart-card h2{font-size:15px;text-align:center;margin:5px 0 2px;font-weight:700}
+.chart{height:265px;width:100%}
+.bottom{display:grid;grid-template-columns:1fr 1.55fr;gap:18px;margin-top:4px}
+.bottom .chart{height:235px}
+.bottom h2{font-size:20px;margin:7px 0 0;text-align:center}
+.bullet-wrap{padding:0 12px}
+#bulletChart{height:130px}
+.bullet-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:-2px}
+.legend-item{display:flex;align-items:center;gap:5px}
+.swatch{width:17px;height:17px;display:inline-block}
+.target-key{width:3px;height:28px;background:#111;margin-right:5px}
+.status{font-size:12px;color:var(--muted);text-align:right;padding:5px 10px}
+select:focus,input:focus{outline:2px solid #477cf2;outline-offset:1px}
+.chart-card{border-radius:10px}
+#bulletChart{height:145px}
+.bullet-legend{margin-top:2px}
+.validation{font-size:11px;color:#a52e3e;min-height:13px;padding-left:4px}
+@media(max-width:900px){
+  header{padding:8px 12px;height:auto;gap:8px;flex-wrap:wrap}
+  header h1{font-size:25px}.subtitle{font-size:16px!important}
+  .top{grid-template-columns:1fr}.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bottom{grid-template-columns:1fr}.chart{height:245px}
+}
+@media(max-width:580px){
+  .filters{grid-template-columns:1fr 1fr;gap:9px}
+  .charts{grid-template-columns:1fr}.chart{height:260px}
+  .kpi .name{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+<header>
+  <h1>Zewail University</h1>
+  <div class="subtitle">University Analytics Dashboard</div>
+</header>
+
+<section class="top">
+  <div class="filters">
+    <div class="filter"><label for="schoolFilter">School</label>
+      <select id="schoolFilter"><option value="All">All schools</option></select>
+    </div>
+    <div class="filter"><label for="programFilter">Program</label>
+      <select id="programFilter"><option value="All">All Programs</option></select>
+    </div>
+    <div class="filter"><label>Academic Period</label>
+      <div class="period">
+        <input type="date" id="dateFrom" aria-label="Start date">
+        <input type="date" id="dateTo" aria-label="End date">
+      </div><div id="dateError" class="validation" aria-live="polite"></div>
+    </div>
+    <div class="filter"><label>Gender</label>
+      <div class="radios" id="genderRadios">
+        <label><input type="radio" name="gender" value="All" checked> All</label>
+        <label><input type="radio" name="gender" value="Female"> Female</label>
+        <label><input type="radio" name="gender" value="Male"> Male</label>
+      </div>
+    </div>
+    <div class="filter"><label>Student Status</label>
+      <div class="radios" id="statusRadios">
+        <label><input type="radio" name="status" value="All" checked> All</label>
+        <label><input type="radio" name="status" value="Active"> Active</label>
+        <label><input type="radio" name="status" value="Graduated"> Graduated</label>
+      </div>
+    </div>
+    <div class="filter"><label>Semester</label>
+      <div class="radios" id="semesterRadios">
+        <label><input type="radio" name="semester" value="All" checked> All</label>
+        <label><input type="radio" name="semester" value="Fall"> Fall</label>
+        <label><input type="radio" name="semester" value="Spring"> Spring</label>
+        <label><input type="radio" name="semester" value="Summer"> Summer</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="name">Total Students</div><div class="value" id="totalStudents">—</div></div>
+    <div class="kpi"><div class="name">Schools</div><div class="value" id="totalSchools">—</div></div>
+    <div class="kpi"><div class="name">Programs</div><div class="value" id="totalPrograms">—</div></div>
+    <div class="kpi"><div class="name">Average GPA</div><div class="value" id="averageGpa">—</div></div>
+  </div>
+</section>
+
+<section class="charts">
+  <div class="chart-card"><h2>Number of Students per School</h2><div id="schoolChart" class="chart"></div></div>
+  <div class="chart-card"><h2>GPA vs. Completed Credit Hours</h2><div id="scatterChart" class="chart"></div></div>
+  <div class="chart-card"><h2>Number of Students per Program</h2><div id="programChart" class="chart"></div></div>
+</section>
+
+<section class="bottom">
+  <div class="chart-card"><h2>Average GPA across Schools</h2><div id="gpaSchoolChart" class="chart"></div></div>
+  <div class="chart-card bullet-wrap">
+    <h2>Actual GPA vs Target GPA</h2>
+    <div id="bulletChart"></div>
+    <div class="bullet-legend">
+      <span class="legend-item"><span class="swatch" style="background:#a52e3e"></span>Poor</span>
+      <span class="legend-item"><span class="swatch" style="background:#d7a928"></span>Average</span>
+      <span class="legend-item"><span class="swatch" style="background:#11796f"></span>Good</span>
+      <span class="legend-item"><span class="target-key"></span>Target</span>
+    </div>
+  </div>
+</section>
+<div class="status" id="statusMessage">Loading dashboard data…</div>
+</div>
+
+<script>
+const SCHOOL_COLORS = {
+  "CSAI": 0x477cf2, "Engineering": 0x11796f,
+  "Business": 0xd7a928, "Science": 0x9b83d4
+};
+const TARGET_GPA = 3.2;
+const DEFAULT_DONUT_ORDER = ["Cyber Security","DSAI","Software Development","CIE","Nano Science","Biomedical Sciences","Aerospace Engineering","Business Informatics","Biotechnology","Materials Science","Other"];
+const DONUT_MAP = {
+  "Cyber Security":"Cyber Security",
+  "Data Science and Artificial Intelligence":"DSAI",
+  "Software Development":"Software Development",
+  "Communications and Information Engineering":"CIE",
+  "Nano Science":"Nano Science",
+  "Biomedical Sciences":"Biomedical Sciences",
+  "Aerospace Engineering":"Aerospace Engineering",
+  "Business Informatics":"Business Informatics",
+  "Biotechnology":"Biotechnology",
+  "Materials Science":"Materials Science"
+};
+const DONUT_COLORS = [0x203f8f,0x11796f,0x477cf2,0x9b83d4,0x7d650b,0xd7a928,0x91a4b7,0x5eafa5,0x5c9ee8,0xb28ae9,0xcbd5e1];
+let allRows = [];
+let charts = {};
+let lastValidDates = {from:"",to:""};
+let programCatalog = {};
+function color(hex){ return am5.color(hex); }
+function makeRoot(id){
+  const root=am5.Root.new(id);
+  root.setThemes([am5themes_Animated.new(root)]);
+  return root;
+}
+function selectedValue(name){return document.querySelector(`input[name="${name}"]:checked`).value;}
+function filteredRows(){
+  const school=document.getElementById("schoolFilter").value;
+  const program=document.getElementById("programFilter").value;
+  const from=document.getElementById("dateFrom").value;
+  const to=document.getElementById("dateTo").value;
+  const gender=selectedValue("gender"),status=selectedValue("status"),semester=selectedValue("semester");
+  return allRows.filter(r=>(school==="All"||r.school===school)&&(program==="All"||r.program===program)&&
+    (!from||r.enrollment_date>=from)&&(!to||r.enrollment_date<=to)&&
+    (gender==="All"||r.gender===gender)&&(status==="All"||r.status===status)&&(semester==="All"||r.semester===semester));
+}
+function enrollmentRows(){
+  const school=document.getElementById("schoolFilter").value;
+  const program=document.getElementById("programFilter").value;
+  const from=document.getElementById("dateFrom").value;
+  const to=document.getElementById("dateTo").value;
+  return allRows.filter(r=>(school==="All"||r.school===school)&&
+    (program==="All"||r.program===program)&&
+    (!from||r.enrollment_date>=from)&&(!to||r.enrollment_date<=to));
+}
+function mean(rows,key){return rows.length?rows.reduce((a,r)=>a+Number(r[key]),0)/rows.length:0;}
+function groupCount(rows,key){const m={};rows.forEach(r=>m[r[key]]=(m[r[key]]||0)+1);return m;}
+function groupAverage(rows,groupKey,valueKey){
+  const m={};rows.forEach(r=>{if(!m[r[groupKey]])m[r[groupKey]]={sum:0,count:0};m[r[groupKey]].sum+=Number(r[valueKey]);m[r[groupKey]].count++;});
+  return Object.entries(m).map(([name,v])=>({name,value:v.sum/v.count,count:v.count}));
+}
+function setKpis(rows){
+  document.getElementById("totalStudents").textContent=rows.length.toLocaleString();
+  document.getElementById("totalSchools").textContent=new Set(rows.map(r=>r.school)).size;
+  document.getElementById("totalPrograms").textContent=new Set(rows.map(r=>r.program)).size;
+  document.getElementById("averageGpa").textContent=rows.length?mean(rows,"gpa").toFixed(2):"—";
+}
+function attachColumnHover(series, normalFill){
+  series.columns.template.setAll({cursorOverStyle:"pointer"});
+  const hover=series.columns.template.states.create("hover",{scale:1.035,fillOpacity:1,strokeOpacity:1});
+  series.columns.template.setAll({tooltipY:0});
+}
+function setupSchoolChart(){
+  const root=makeRoot("schoolChart"),chart=root.container.children.push(am5xy.XYChart.new(root,{panX:false,panY:false}));
+  const xAxis=chart.xAxes.push(am5xy.CategoryAxis.new(root,{categoryField:"school",renderer:am5xy.AxisRendererX.new(root,{minGridDistance:25})}));
+  const yAxis=chart.yAxes.push(am5xy.ValueAxis.new(root,{min:0,renderer:am5xy.AxisRendererY.new(root,{})}));
+  const series=chart.series.push(am5xy.ColumnSeries.new(root,{xAxis,yAxis,categoryXField:"school",valueYField:"students",tooltip:am5.Tooltip.new(root,{labelText:"[bold]{school}[/]\nStudents: [bold]{students.formatNumber('#,###')}[/]"})}));
+  series.columns.template.setAll({cornerRadiusTL:9,cornerRadiusTR:9,strokeOpacity:0,templateField:"columnSettings",cursorOverStyle:"pointer",tooltipY:0});
+  series.columns.template.states.create("hover",{scale:1.045,fillOpacity:1,stroke:color(0x263b65),strokeWidth:2});
+  series.columns.template.events.on("click",ev=>{
+    const school=ev.target.dataItem.dataContext.school;
+    document.getElementById("schoolFilter").value=school;
+    refreshProgramOptions(true);
+    updateDashboard();
+  });
+  series.bullets.push(()=>am5.Bullet.new(root,{locationY:1,sprite:am5.Label.new(root,{text:"{students}",populateText:true,centerX:am5.p50,centerY:am5.p100,dy:-5,fontSize:11})}));
+  charts.school={root,chart,xAxis,series};
+}
+function setupScatterChart(){
+  const root=makeRoot("scatterChart"),chart=root.container.children.push(am5xy.XYChart.new(root,{panX:false,panY:false}));
+  const xAxis=chart.xAxes.push(am5xy.ValueAxis.new(root,{min:0,max:30,strictMinMax:true,renderer:am5xy.AxisRendererX.new(root,{minGridDistance:35})}));
+  const yAxis=chart.yAxes.push(am5xy.ValueAxis.new(root,{min:0,max:4,strictMinMax:true,renderer:am5xy.AxisRendererY.new(root,{minGridDistance:30})}));
+  xAxis.children.push(am5.Label.new(root,{text:"Completed Credit Hours",x:am5.p50,centerX:am5.p50,fontWeight:"600"}));
+  yAxis.children.unshift(am5.Label.new(root,{text:"Cumulative GPA",rotation:-90,y:am5.p50,centerX:am5.p50,fontWeight:"600"}));
+  const series=chart.series.push(am5xy.LineSeries.new(root,{xAxis,yAxis,valueXField:"credits",valueYField:"gpa",tooltip:am5.Tooltip.new(root,{labelText:"[bold]{program}[/]\nSchool: {school}\nCompleted credits: [bold]{credits.formatNumber('0.0')}[/]\nAverage GPA: [bold]{gpa.formatNumber('0.00')}[/]\nStudents: {count}"})}));
+  series.strokes.template.setAll({strokeOpacity:0});
+  series.bullets.push((r,s,di)=>{
+    const dot=am5.Circle.new(r,{
+      radius:7,fill:color(SCHOOL_COLORS[di.dataContext.school]||0x477cf2),
+      fillOpacity:.8,stroke:color(0xffffff),strokeWidth:1,cursorOverStyle:"pointer",
+      tooltipText:"[bold]{program}[/]\\nSchool: {school}\\nAverage GPA: {gpa.formatNumber('0.00')}\\nAverage completed credits: {credits.formatNumber('0.0')}\\nStudents: {count}"
+    });
+    dot.states.create("hover",{radius:11,fillOpacity:1,strokeWidth:2});
+    return am5.Bullet.new(r,{sprite:dot});
+  });
+  charts.scatter={root,chart,series};
+}
+function donutCategory(program){return DONUT_MAP[program]||"Other";}
+function donutRows(){
+  // Show the full enrollment of the selected school across all programs.
+  // Gender, status, semester and the Program dropdown do not remove slices;
+  // the Program dropdown only controls the persistent highlighted slice.
+  const school=document.getElementById("schoolFilter").value;
+  const from=document.getElementById("dateFrom").value,to=document.getElementById("dateTo").value;
+  return allRows.filter(r=>(school==="All"||r.school===school)&&
+    (!from||r.enrollment_date>=from)&&(!to||r.enrollment_date<=to));
+}
+function buildDonutData(rows){
+  const school=document.getElementById("schoolFilter").value;
+  const selectedProgram=document.getElementById("programFilter").value;
+  let data=[];
+  if(school==="All"){
+    const grouped={};
+    rows.forEach(r=>{const key=donutCategory(r.program);grouped[key]=(grouped[key]||0)+1;});
+    data=DEFAULT_DONUT_ORDER.filter(k=>grouped[k]).map((program)=>({program,students:grouped[program],donutColor:DONUT_COLORS[DEFAULT_DONUT_ORDER.indexOf(program)],selected: selectedProgram!=="All"&&donutCategory(selectedProgram)===program}));
+  }else{
+    const counts=groupCount(rows,"program");
+    data=Object.entries(counts).map(([program,students],i)=>({program,students,donutColor:DONUT_COLORS[i%DONUT_COLORS.length],selected:selectedProgram===program}));
+  }
+  return data.map(d=>({...d,sliceSettings:{fill:color(d.donutColor),fillOpacity:selectedProgram==="All"||d.selected?1:0.22}}));
+}
+function setupProgramChart(){
+  const root=makeRoot("programChart"),chart=root.container.children.push(am5percent.PieChart.new(root,{innerRadius:am5.percent(55),layout:root.verticalLayout}));
+  const series=chart.series.push(am5percent.PieSeries.new(root,{valueField:"students",categoryField:"program"}));
+  series.labels.template.setAll({fontSize:10,text:"{category}: {valuePercentTotal.formatNumber('0.0')}%",radius:8,maxWidth:105,oversizedBehavior:"wrap"});
+  series.ticks.template.setAll({forceHidden:false,strokeOpacity:.45});
+  series.slices.template.setAll({templateField:"sliceSettings",stroke:color(0xffffff),strokeWidth:1,tooltipText:"[bold]{category}[/]\nStudents: [bold]{value.formatNumber('#,###')}[/] ({valuePercentTotal.formatNumber('0.0')}%)",cursorOverStyle:"pointer"});
+  series.slices.template.states.create("hover",{scale:1.06,fillOpacity:1,stroke:color(0x1f2937),strokeWidth:2});
+  charts.program={root,chart,series};
+}
+function setupGpaSchoolChart(){
+  const root=makeRoot("gpaSchoolChart"),chart=root.container.children.push(am5xy.XYChart.new(root,{layout:root.verticalLayout,panX:false,panY:false}));
+  const xAxis=chart.xAxes.push(am5xy.ValueAxis.new(root,{min:0,max:4,strictMinMax:true,renderer:am5xy.AxisRendererX.new(root,{minGridDistance:30})}));
+  const yAxis=chart.yAxes.push(am5xy.CategoryAxis.new(root,{categoryField:"school",renderer:am5xy.AxisRendererY.new(root,{inversed:true,minGridDistance:20})}));
+  const series=chart.series.push(am5xy.ColumnSeries.new(root,{xAxis,yAxis,valueXField:"gpa",categoryYField:"school",tooltip:am5.Tooltip.new(root,{labelText:"[bold]{school}[/]\nAverage GPA: [bold]{gpa.formatNumber('0.00')}[/]\nStudents included: {count}"})}));
+  series.columns.template.setAll({height:am5.percent(68),cornerRadiusTR:9,cornerRadiusBR:9,strokeOpacity:0,fill:color(0x11796f),cursorOverStyle:"pointer",tooltipX:am5.percent(100)});
+  series.columns.template.states.create("hover",{fill:color(0x0b5d55),scale:1.025});
+  charts.gpaSchool={root,chart,xAxis,yAxis,series};
+}
+function setupBulletChart(){
+  const root=makeRoot("bulletChart");
+  const chart=root.container.children.push(am5xy.XYChart.new(root,{
+    panX:false,panY:false,layout:root.verticalLayout,paddingTop:18,paddingBottom:8,
+    paddingLeft:12,paddingRight:28
+  }));
+  const xAxis=chart.xAxes.push(am5xy.ValueAxis.new(root,{
+    min:0,max:4,strictMinMax:true,
+    renderer:am5xy.AxisRendererX.new(root,{minGridDistance:45})
+  }));
+  const yAxis=chart.yAxes.push(am5xy.CategoryAxis.new(root,{
+    categoryField:"label",
+    renderer:am5xy.AxisRendererY.new(root,{minGridDistance:30})
+  }));
+  yAxis.get("renderer").labels.template.setAll({forceHidden:true});
+  yAxis.get("renderer").grid.template.setAll({forceHidden:true});
+
+  // Three soft performance zones form a clean background track.
+  [
+    {start:0,end:2.5,fill:0xa52e3e},
+    {start:2.5,end:3.2,fill:0xd7a928},
+    {start:3.2,end:4,fill:0x11796f}
+  ].forEach(b=>{
+    const range=xAxis.makeDataItem({value:b.start,endValue:b.end});
+    xAxis.createAxisRange(range);
+    range.get("axisFill").setAll({visible:true,fill:color(b.fill),fillOpacity:.82});
+    range.get("grid").setAll({visible:false});
+  });
+
+  // This target marker moves when the active filters change.
+  const targetRange=xAxis.makeDataItem({value:3.2});
+  xAxis.createAxisRange(targetRange);
+  targetRange.get("grid").setAll({
+    visible:true,stroke:color(0x111827),strokeWidth:3.5,
+    strokeOpacity:1,location:0.5
+  });
+  targetRange.get("label").setAll({
+    text:"TARGET 3.20",inside:true,dy:-24,fontSize:11,fontWeight:"700",
+    fill:color(0x111827),
+    background:am5.RoundedRectangle.new(root,{
+      fill:color(0xffffff),fillOpacity:.97,
+      cornerRadiusTL:5,cornerRadiusTR:5,cornerRadiusBL:5,cornerRadiusBR:5
+    })
+  });
+
+  const series=chart.series.push(am5xy.ColumnSeries.new(root,{
+    xAxis,yAxis,valueXField:"actual",categoryYField:"label",
+    tooltip:am5.Tooltip.new(root,{
+      labelText:"[bold]Selected population[/]\\nActual GPA: [bold]{actual.formatNumber('0.00')}[/]\\nTarget GPA: [bold]{target.formatNumber('0.00')}[/]\\nDifference: {difference.formatNumber('+0.00;-0.00')}\\nStudents: {count}"
+    })
+  }));
+  series.columns.template.setAll({
+    height:am5.percent(43),fill:color(0x263f8f),
+    stroke:color(0xffffff),strokeWidth:1.5,
+    cornerRadiusTL:8,cornerRadiusBL:8,cornerRadiusTR:8,cornerRadiusBR:8,
+    cursorOverStyle:"pointer",tooltipY:0
+  });
+  series.columns.template.states.create("hover",{
+    fill:color(0x172d68),stroke:color(0x111827),strokeWidth:2.5,
+    scale:1.015
+  });
+  series.bullets.push(()=>am5.Bullet.new(root,{
+    locationX:1,
+    sprite:am5.Label.new(root,{
+      text:"{actual.formatNumber('0.00')}",populateText:true,
+      centerY:am5.p50,dx:9,fontSize:13,fontWeight:"700",
+      fill:color(0x101828)
+    })
+  }));
+  charts.bullet={root,chart,series,targetRange};
+}
+
+function updateDashboard(){
+  const rows=filteredRows();
+  const kpiRows=enrollmentRows();
+  setKpis(kpiRows);
+
+  const schoolCounts=groupCount(rows,"school");
+  const schoolData=["CSAI","Engineering","Business","Science"]
+    .filter(s=>schoolCounts[s])
+    .map(s=>({
+      school:s,students:schoolCounts[s],
+      columnSettings:{fill:color(SCHOOL_COLORS[s])}
+    }));
+  charts.school.xAxis.data.setAll(schoolData);
+  charts.school.series.data.setAll(schoolData);
+
+  const scatterData=groupAverage(rows,"program","gpa").map(p=>{
+    const g=rows.filter(r=>r.program===p.name);
+    return {
+      program:p.name,school:g[0].school,
+      credits:g.reduce((a,r)=>a+r.completed_credit_hours,0)/g.length,
+      gpa:p.value,count:g.length
+    };
+  });
+  charts.scatter.series.data.setAll(scatterData);
+
+  // Keep all programs visible in the donut; Program selection only highlights a slice.
+  charts.program.series.data.setAll(buildDonutData(donutRows()));
+
+  const gpaData=groupAverage(rows,"school","gpa")
+    .map(x=>({school:x.name,gpa:x.value,count:x.count}));
+  charts.gpaSchool.yAxis.data.setAll(gpaData);
+  charts.gpaSchool.series.data.setAll(gpaData);
+
+  if(rows.length){
+    const actual=mean(rows,"gpa");
+    const target=mean(rows,"target_gpa");
+    const difference=actual-target;
+    charts.bullet.targetRange.set("value",target);
+    charts.bullet.targetRange.get("label").set("text",`TARGET ${target.toFixed(2)}`);
+    charts.bullet.series.data.setAll([{
+      label:"GPA",actual,target,difference,count:rows.length
+    }]);
+  }else{
+    charts.bullet.series.data.clear();
+  }
+
+  document.getElementById("statusMessage").textContent=rows.length
+    ?`Showing ${rows.length.toLocaleString()} students · Hover over every chart mark for exact values`
+    :"No students match the selected filters.";
+}
+
+function refreshProgramOptions(keepValid=false){
+  const school=document.getElementById("schoolFilter").value,select=document.getElementById("programFilter");
+  const previous=keepValid?select.value:"All";
+  const available=school==="All"?Object.values(programCatalog).flat():programCatalog[school]||[];
+  select.innerHTML="";select.add(new Option("All Programs","All"));
+  [...new Set(available)].sort().forEach(p=>select.add(new Option(p,p)));
+  select.value=available.includes(previous)?previous:"All";
+}
+function validateDateRange(changedId){
+  const fromEl=document.getElementById("dateFrom"),toEl=document.getElementById("dateTo"),err=document.getElementById("dateError");
+  const from=fromEl.value,to=toEl.value;
+  const min=allRows.reduce((m,r)=>r.enrollment_date<m?r.enrollment_date:m,allRows[0].enrollment_date);
+  const max=allRows.reduce((m,r)=>r.enrollment_date>m?r.enrollment_date:m,allRows[0].enrollment_date);
+  let message="";
+  if(from&&to&&from>to)message="Invalid period: the start date must be before or equal to the end date.";
+  else if(from&&from<min)message=`Start date must be on or after ${min}.`;
+  else if(to&&to>max)message=`End date must be on or before ${max}.`;
+  else if(from&&from>max)message=`Start date must be on or before ${max}.`;
+  else if(to&&to<min)message=`End date must be on or after ${min}.`;
+  if(message){
+    err.textContent=message;
+    fromEl.value=lastValidDates.from;toEl.value=lastValidDates.to;
+    return false;
+  }
+  err.textContent="";lastValidDates={from,to};return true;
+}
+function populateFilters(){
+  programCatalog={};
+  allRows.forEach(r=>{if(!programCatalog[r.school])programCatalog[r.school]=[];if(!programCatalog[r.school].includes(r.program))programCatalog[r.school].push(r.program);});
+  const schoolSelect=document.getElementById("schoolFilter");
+  Object.keys(programCatalog).sort().forEach(s=>schoolSelect.add(new Option(s,s)));
+  refreshProgramOptions();
+  const dates=allRows.map(r=>r.enrollment_date).sort();
+  const min=dates[0],max=dates[dates.length-1];
+  const fromEl=document.getElementById("dateFrom"),toEl=document.getElementById("dateTo");
+  fromEl.min=min;fromEl.max=max;toEl.min=min;toEl.max=max;
+  fromEl.value=min;toEl.value=max;lastValidDates={from:min,to:max};
+  schoolSelect.addEventListener("change",()=>{refreshProgramOptions(false);updateDashboard();});
+  document.getElementById("programFilter").addEventListener("change",updateDashboard);
+  ["dateFrom","dateTo"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{if(validateDateRange(id))updateDashboard();}));
+  ["gender","status","semester"].forEach(name=>document.querySelectorAll(`input[name="${name}"]`).forEach(el=>el.addEventListener("change",updateDashboard)));
+}
+async function start(){
+  try{
+    const response=await fetch("/api/students");
+    if(!response.ok) throw new Error("Could not load /api/students");
+    allRows=await response.json();
+    populateFilters();
+    setupSchoolChart(); setupScatterChart(); setupProgramChart();
+    setupGpaSchoolChart(); setupBulletChart();
+    updateDashboard();
+  }catch(err){
+    document.getElementById("statusMessage").textContent="Dashboard error: "+err.message;
+    console.error(err);
+  }
+}
+start();
+</script>
+</body>
+</html>
